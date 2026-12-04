@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta name="robots" content="noindex,nofollow,noarchive">
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>방화벽 정책 시뮬레이터</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="model.js" defer></script>
+  <script src="app.js" defer></script>
+<!-- Copyright © 2026 bilk0907. All rights reserved. -->
+</head>
+<body>
+<main class="lab">
+  <header class="page-head">
+    <div>
+      <p class="breadcrumb">Interactive Infra Lab <span aria-hidden="true">/</span> Network</p>
+      <h1>방화벽 정책</h1>
+      <p>패킷이 어떤 규칙을 만나 허용되거나 Firewall에서 멈추는지 따라가 보세요.</p>
+    </div>
+    <label class="theme"><input type="checkbox" id="theme"> 다크 모드</label>
+  </header>
+
+  <section class="panel workspace" aria-label="방화벽 정책 시뮬레이터">
+    <form id="packet-form" novalidate>
+      <fieldset id="packet-fields">
+        <legend class="sr-only">패킷과 평가 방식 설정</legend>
+        <div class="setup">
+          <label class="input">프리셋<select id="preset">
+            <option value="custom">직접 설정</option><option selected>SSH</option><option>HTTP</option><option>HTTPS</option><option>DNS</option><option>Ping</option>
+          </select></label>
+          <label class="input">방향<select id="direction"><option value="in">Inbound</option><option value="out">Outbound</option></select></label>
+          <label class="input">프로토콜<select id="packet-protocol"><option>TCP</option><option>UDP</option><option>ICMP</option></select></label>
+          <label class="input">상태 추적<select id="mode"><option value="stateful">Stateful</option><option value="stateless">Stateless</option></select></label>
+          <label class="input ipv4-input">출발지 IPv4<input id="packet-source" value="198.51.100.10" maxlength="15" spellcheck="false"></label>
+          <label class="input ipv4-input">목적지 IPv4<input id="packet-destination" value="192.0.2.20" maxlength="15" spellcheck="false"></label>
+          <label class="input">출발지 포트<input id="packet-sport" value="52000" inputmode="numeric" maxlength="5"></label>
+          <label class="input">목적지 포트<input id="packet-dport" value="22" inputmode="numeric" maxlength="5"></label>
+        </div>
+      </fieldset>
+      <p class="input-error" id="packet-error" role="alert" hidden></p>
+      <div class="actions">
+        <button id="send" type="submit" class="primary">패킷 전송</button>
+        <button id="step" type="button">다음 단계</button>
+        <button id="auto" type="button" aria-pressed="false">자동 실행</button>
+        <button id="reset-all" type="button" class="quiet">전체 초기화</button>
+      </div>
+    </form>
+
+    <div class="views">
+      <div class="diagram-view">
+        <section class="map" aria-labelledby="map-title">
+          <div class="map-head"><div><h2 id="map-title">패킷 경로</h2><p id="route-caption">요청 Inbound · 응답 Outbound</p></div><span id="counter">준비</span></div>
+          <svg id="diagram" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Client, Firewall, Server 사이의 패킷 경로"></svg>
+          <div class="legend" aria-label="경로 범례"><span><i class="request"></i>요청</span><span><i class="reply"></i>응답</span><span><i class="blocked"></i>차단</span></div>
+        </section>
+        <section class="status" id="status" role="status" data-tone="idle">
+          <strong id="stage-title">패킷 준비</strong>
+          <p id="stage-body">기본 SSH 요청에서 관리 대역 허용 규칙이 먼저 적용됩니다.</p>
+        </section>
+      </div>
+
+      <section class="compare" aria-labelledby="compare-title">
+        <h2 id="compare-title">요청과 응답 비교</h2>
+        <div class="packet-grid">
+          <div id="request-card" class="packet-card" data-active="true">
+            <div class="packet-head"><h3>요청</h3><span id="request-direction"></span></div>
+            <p id="request-protocol"></p>
+            <dl><dt>출발지</dt><dd id="request-source"></dd><dt>목적지</dt><dd id="request-dest"></dd></dl>
+          </div>
+          <div id="reply-card" class="packet-card" data-active="false">
+            <div class="packet-head"><h3>응답</h3><span id="reply-direction"></span></div>
+            <p id="reply-protocol"></p>
+            <dl><dt>출발지</dt><dd id="reply-source"></dd><dt>목적지</dt><dd id="reply-dest"></dd></dl>
+          </div>
+        </div>
+        <p id="reply-note" class="hint">응답은 예상 값이며, 요청이 허용된 경우에만 생성됩니다.</p>
+      </section>
+    </div>
+  </section>
+
+  <div class="lower">
+    <section class="panel rules" aria-labelledby="rules-title">
+      <div class="section-top">
+        <div><h2 id="rules-title">방화벽 규칙</h2><p class="hint">위에서부터 검사하고 최초 일치에서 멈춥니다.</p></div>
+        <button class="quiet" id="rule-reset" type="button">정책 초기화</button>
+      </div>
+      <form id="rule-form" novalidate>
+        <fieldset id="rule-fields">
+          <legend class="sr-only">새 규칙 설정</legend>
+          <div class="fallback"><label for="fallback">기본 정책</label><select id="fallback"><option>DROP</option><option>ALLOW</option></select><span id="default-indicator">일치 규칙이 없을 때 적용</span></div>
+          <ol id="rule-list" aria-label="위에서부터 평가하는 방화벽 규칙"></ol>
+          <details id="editor">
+            <summary>정책 추가</summary>
+            <div class="rule-editor">
+              <label class="input">이름<input id="rule-name" maxlength="40" placeholder="예: SSH 응답 허용"></label>
+              <label class="input">방향<select id="rule-direction"><option value="in">Inbound</option><option value="out">Outbound</option><option value="any">양방향</option></select></label>
+              <label class="input">프로토콜<select id="rule-protocol"><option value="any">전체</option><option>TCP</option><option>UDP</option><option>ICMP</option></select></label>
+              <label class="input">동작<select id="rule-action"><option>ALLOW</option><option>DROP</option></select></label>
+              <label class="input">출발지 IP/CIDR<input id="rule-source" value="*" maxlength="20" spellcheck="false"></label>
+              <label class="input">목적지 IP/CIDR<input id="rule-destination" value="*" maxlength="20" spellcheck="false"></label>
+              <label class="input">출발지 포트 또는 범위<input id="rule-sport" value="*" maxlength="13" placeholder="예: 22"></label>
+              <label class="input">목적지 포트 또는 범위<input id="rule-dport" value="*" maxlength="13" placeholder="예: 49152-65535"></label>
+            </div>
+            <p class="hint">IP와 포트에서 <code>*</code>는 전체입니다. 포트 조건은 TCP·UDP 규칙에만 적용됩니다.</p>
+            <p class="input-error" id="rule-error" role="alert" hidden></p>
+            <button id="rule-add" class="primary" type="submit">목록 끝에 추가</button>
+          </details>
+        </fieldset>
+      </form>
+    </section>
+
+    <div class="records">
+      <section class="panel tracking" aria-labelledby="track-title">
+        <div class="section-top"><h2 id="track-title">연결 추적</h2><button id="track-clear" class="quiet" type="button">테이블 비우기</button></div>
+        <p class="hint" id="track-note"></p>
+        <ul id="track-list" aria-label="연결 추적 항목"></ul>
+      </section>
+      <section class="panel logs" aria-labelledby="log-title">
+        <div class="section-top"><h2 id="log-title">실행 로그</h2><span class="hint">최근 단계부터 표시</span></div>
+        <ol id="log" aria-label="단계별 정책 평가 로그"></ol>
+      </section>
+    </div>
+  </div>
+
+  <section class="panel guide" aria-labelledby="guide-title">
+    <h2 id="guide-title">실습과 점검</h2>
+    <details>
+      <summary>정상 SSH, CIDR, 정책 우선순위</summary>
+      <p><b>SSH</b> 기본값에서는 <code>198.51.100.10</code>이 관리 대역 <code>198.51.100.0/24</code>에 포함되어 허용됩니다. 출발지를 <code>198.51.101.10</code>으로 바꾸면 두 번째 규칙에서 차단됩니다. 포트를 <code>2022</code>로 바꾸면 기본 DROP으로 끝납니다. SSH 차단 규칙을 허용 규칙 위로 올려 최초 일치에서 끝나는지 확인하세요.</p>
+    </details>
+    <details>
+      <summary>Stateless 반환 차단과 복구</summary>
+      <p>기본 SSH 패킷으로 <b>Stateless</b>를 선택하면 Inbound 요청은 허용되지만 Outbound 응답은 기본 DROP입니다. <b>정책 추가</b>로 Outbound / TCP / ALLOW, 출발지 IP <code>192.0.2.20</code>와 출발지 포트 <code>22</code>, 목적지 대역 <code>198.51.100.0/24</code>와 목적지 포트 범위 <code>49152-65535</code>를 입력한 뒤 다시 전송하세요.</p>
+    </details>
+    <details>
+      <summary>실무 점검 명령어</summary>
+      <ul>
+        <li><code>ip route get &lt;목적지 IP&gt;</code>로 경로를 확인해 방화벽 정책 문제와 구분합니다.</li>
+        <li>nftables 환경에서 <code>sudo nft list ruleset</code>으로 관련 체인, 규칙 순서, 기본 정책을 읽습니다. iptables 환경은 <code>sudo iptables -S</code>로 규칙을 확인합니다.</li>
+        <li>conntrack이 설치된 Linux 방화벽에서 <code>sudo conntrack -L</code>로 해당 흐름의 양방향 주소와 포트를 비교합니다.</li>
+        <li>대상 서버에서 <code>ss -lntup</code>으로 서비스가 예상 포트에 바인딩됐는지 확인합니다.</li>
+      </ul>
+    </details>
+    <details>
+      <summary>모의 모델의 범위</summary>
+      <p>방향은 내부 Server 쪽을 기준으로 합니다. 프리셋은 패킷 값만 채우고, TCP·UDP 포트는 1–65535만 다룹니다. DNS는 UDP 예제이며 ICMP는 Echo 요청(Type 8)과 응답(Type 0)만 사용합니다.</p>
+      <p>Stateful은 통과한 요청의 역방향 주소·프로토콜·포트 또는 ICMP Echo ID를 추적합니다. 추적된 응답을 사용자 규칙보다 먼저 허용하도록 만든 단일 체인 모델입니다. TCP 핸드셰이크, 시간 만료, NAT, 여러 체인은 생략했습니다. 추적 기록은 최근 16개를 유지하며 정책 초기화 또는 테이블 비우기로 지울 수 있습니다.</p>
+      <p>순서에 따른 ALLOW/DROP 실습입니다. OpenStack Security Group은 허용 규칙을 합치는 모델이므로 이 실습의 상위 DROP·하위 ALLOW 순서 평가와 다릅니다. 실제 네트워크 통신은 발생하지 않습니다.</p>
+    </details>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta name="robots" content="noindex,nofollow,noarchive">
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="OSI 계층을 따라가며 TCP·IPv4·Ethernet 캡슐화와 역캡슐화를 실습합니다.">
+  <title>패킷 구조 및 캡슐화</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./model.js" defer></script>
+  <script src="./app.js" defer></script>
+<!-- Copyright © 2026 bilk0907. All rights reserved. -->
+</head>
+<body>
+<main class="lab">
+  <header class="page-head">
+    <div>
+      <h1>패킷 구조 및 캡슐화</h1>
+      <p>Client에서 보낸 데이터가 Server에 도착할 때까지 계층과 헤더의 변화를 따라가 보세요.</p>
+    </div>
+    <button id="theme" class="plain" type="button" aria-pressed="false">다크 모드</button>
+  </header>
+
+  <section class="panel workspace" aria-label="시뮬레이터">
+    <div class="setup">
+      <label class="input-group" for="message">송신 데이터 <small id="data-size"></small>
+        <input id="message" type="text" maxlength="180" value="Hello, Server!" placeholder="메시지를 입력하세요">
+      </label>
+      <fieldset class="segmented" id="mode">
+        <legend>실습 방향</legend>
+        <div>
+          <label><input type="radio" name="direction" value="tx" checked>캡슐화</label>
+          <label><input type="radio" name="direction" value="rx">역캡슐화</label>
+        </div>
+      </fieldset>
+      <label class="input-group" for="scenario">수신 시나리오
+        <select id="scenario">
+          <option value="normal">정상 프레임</option>
+          <option value="fault">FCS 오류 (모의)</option>
+        </select>
+      </label>
+    </div>
+    <div class="actions" aria-label="재생 조작">
+      <button class="primary" id="auto" type="button">자동 실행</button>
+      <button class="secondary" id="next" type="button">다음 단계</button>
+      <button class="plain" id="prev" type="button">이전 단계</button>
+      <button class="plain" id="reset" type="button">초기화</button>
+      <button class="secondary" id="recover" type="button" hidden>정상 프레임으로 재전송</button>
+      <span class="steps" id="step-count"></span>
+    </div>
+
+    <div class="visuals">
+      <section class="map" aria-labelledby="map-heading">
+        <div class="map-heading">
+          <h2 id="map-heading">계층과 전송 경로</h2>
+          <p>TCP/IP 4계층 모델과의 기능상 대응</p>
+        </div>
+        <svg id="diagram" role="img" aria-labelledby="map-svg-title" preserveAspectRatio="xMidYMid meet">
+          <title id="map-svg-title">Client와 Server의 OSI 7계층 및 TCP/IP 대응 관계</title>
+          <defs>
+            <pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse">
+              <circle cx="1" cy="1" r="0.8" class="grid-dot"></circle>
+            </pattern>
+            <marker id="wire-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M0 0 L10 5 L0 10 Z" class="wire-arrow"></path>
+            </marker>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#grid)"></rect>
+          <g id="map-graph"></g>
+          <g id="packet-marker" aria-hidden="true">
+            <circle r="11" class="packet-aura"></circle>
+            <path d="M0 -6 L6 0 L0 6 L-6 0Z" class="packet-mark"></path>
+          </g>
+        </svg>
+        <p id="map-foot">L5–L7의 기능은 응용 계층으로, L1–L2의 기능은 링크 계층으로 묶어 비교합니다.</p>
+      </section>
+
+      <section class="inspect" aria-labelledby="packet-heading">
+        <div class="inspect-top">
+          <h2 id="packet-heading">데이터 구조</h2>
+          <span id="unit" class="unit"></span>
+        </div>
+        <div class="phase" id="phase" role="status">
+          <h3 id="phase-title"></h3>
+          <p id="phase-detail"></p>
+        </div>
+        <ol id="pdu-flow" class="pdu-flow" aria-label="데이터 단위"></ol>
+        <div id="packet-parts" class="parts" aria-label="현재 데이터와 헤더"></div>
+        <p class="subline" id="length-note"></p>
+        <section class="field" aria-labelledby="field-title">
+          <div class="inspect-top">
+            <div>
+              <p class="field-kind" id="field-kind"></p>
+              <h3 id="field-title"></h3>
+            </div>
+          </div>
+          <dl id="field-values"></dl>
+          <p id="field-explanation"></p>
+        </section>
+      </section>
+    </div>
+  </section>
+
+  <section class="panel lower" aria-labelledby="log-heading">
+    <h2 id="log-heading">단계별 처리 로그</h2>
+    <ol id="log"></ol>
+    <details>
+      <summary>실습 가정과 생략한 과정</summary>
+      <ul>
+        <li>같은 Ethernet 링크의 예제 Client와 Server입니다. TCP 연결과 목적지 MAC은 이미 준비돼 있습니다. ARP, NAT, 라우팅, TCP 연결 수립·재전송을 생략합니다.</li>
+        <li>UTF-8 메시지를 단일 TCP 세그먼트로 표현합니다. OSI L5·L6의 역할은 개념적으로 표시하며 별도 헤더는 모델링하지 않습니다. OSI와 TCP/IP의 대응은 기능상 비교이며 프로토콜별 구현은 달라질 수 있습니다.</li>
+        <li>TCP·IPv4는 옵션 없는 각 20 B, VLAN 태그 없는 Ethernet II 헤더는 14 B, FCS 트레일러는 4 B로 계산합니다. 필요한 Ethernet 패딩은 따로 표시합니다. 블록 폭은 실제 바이트 비율과 다릅니다.</li>
+        <li>프리앰블·SFD·프레임 간 간격과 신호 인코딩은 바이트 합계 및 그림에서 생략합니다. CRC/FCS는 모의 판정입니다. 실제 네트워크 통신과 패킷 전송은 발생하지 않습니다.</li>
+      </ul>
+    </details>
+  </section>
+  <noscript>실습을 사용하려면 브라우저에서 JavaScript를 활성화하세요.</noscript>
+</main>
+</body>
+</html>

@@ -1,0 +1,55 @@
+/* Interactive Infra Lab shared typography and input reset. */
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,h2,h3,p,dl,dd,fieldset{margin:0}
+fieldset{border:0;padding:0;min-width:0}
+button,input,select{font:inherit}
+/* Network controls and visualization share the Lab palette with previous exercises. */
+:root { color-scheme: light; --bg:#f3f7fc; --panel:#fff; --ink:#162436; --muted:#475b72; --rule:#d7e1ef; --blue:#1466d2; --blue-ink:#fff; --board:#edf4ff; --good:#166846; --bad:#a82338; --warn:#815408; }
+:root[data-theme="dark"] { color-scheme:dark; --bg:#111a28; --panel:#182438; --ink:#edf4ff; --muted:#b3c4db; --rule:#354b65; --blue:#86baff; --blue-ink:#101e30; --board:#101c2f; --good:#65dab1; --bad:#ffa1ae; --warn:#ffd284; }
+body {margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,"Malgun Gothic",sans-serif;}
+.lab-shell {max-width:1080px;margin:auto;padding:24px clamp(12px,3vw,28px); }
+.lab-head,.view-head {display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.eyebrow {font:700 11px/1.4 ui-monospace,monospace; letter-spacing:.04em;color:var(--blue);}
+h1 {font-size:clamp(22px,4vw,35px);line-height:1.2;margin:5px 0 0;}
+h2 {font-size:15px;margin:0 0 10px;}
+.goal {color:var(--muted);margin:9px 0 17px;}
+.workspace {display:grid;grid-template-columns:minmax(215px,1fr) minmax(0,2.2fr);gap:12px;align-items:start;}
+.settings,.screen,.trace,.notes {background:var(--panel);border:1px solid var(--rule);border-radius:13px;padding:13px;min-width:0;}
+.observation {display:grid;gap:9px;min-width:0;}
+.view-head h2 {margin:0;}
+.view-head span,#count {font:600 12px/1.4 ui-monospace,monospace;color:var(--muted);}
+.settings label {display:block;font-size:13px;margin-top:8px;font-weight:650;}
+.settings select,.settings input {width:100%;min-width:0;min-height:37px;border:1px solid var(--rule);border-radius:7px;background:var(--panel);color:var(--ink);padding:5px 8px;font:inherit;font-size:14px;}
+.actions {display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px;}
+button {font:inherit;font-size:12px;min-height:38px;border-radius:8px;padding:5px 8px;color:var(--ink);background:var(--panel);border:1px solid var(--rule);cursor:pointer;box-shadow:none;}
+button.primary {background:var(--blue);color:var(--blue-ink);border-color:var(--blue);font-weight:700;}
+button:disabled {opacity:.48;cursor:default;}
+:where(button,select,input,summary,a):focus-visible {outline:2px solid var(--blue);outline-offset:2px;}
+#error {color:var(--bad);margin:4px 0 0;font-size:13px;} #error:empty {display:none;}
+#topology {display:block;width:100%;max-height:290px;margin:8px 0;border-radius:9px;background:var(--board);}
+.edge {stroke:var(--rule);stroke-width:3;} .edge.active {stroke:var(--blue);stroke-width:4;}
+.edge.bad,.edge.warn {stroke-dasharray:6 5;} .edge.bad {stroke:var(--bad);} .edge.warn {stroke:var(--warn);}
+.node {fill:var(--panel);stroke:var(--rule);stroke-width:2;} .node.active {stroke:var(--blue);} .node.good {stroke:var(--good);} .node.bad {stroke:var(--bad);} .node.warn {stroke:var(--warn);}
+.node-title,.node-sub,.packet {font-family:system-ui,sans-serif;text-anchor:middle;pointer-events:none;}
+.node-title {fill:var(--ink);font-weight:750;font-size:16px;} .node-sub {fill:var(--muted);font-size:12px;}
+.packet {fill:var(--blue-ink);font-size:11px;font-weight:750;} .packet-pill {fill:var(--blue);}
+.diagram-label {font-size:12px;fill:var(--muted);text-anchor:middle;}
+#status {border-left:3px solid var(--blue);background:var(--board);border-radius:5px;padding:6px 9px;overflow-wrap:anywhere;}
+#status.good {border-color:var(--good);} #status.bad {border-color:var(--bad);} #status.warn {border-color:var(--warn);}
+#status p {margin:2px 0;font-size:13px;}
+#facts {margin:0;display:grid;grid-template-columns:minmax(85px,1fr) minmax(0,2.4fr);gap:4px 8px;font-size:13px;}
+#facts dt {font-weight:700;} #facts dd {margin:0;overflow-wrap:anywhere;color:var(--muted);font-family:ui-monospace,monospace;}
+.trace details {margin-top:10px;} summary {cursor:pointer;font-weight:650;}
+#log {font-size:13px;margin:6px 0 0;padding-left:23px;} #log li {overflow-wrap:anywhere;}
+.notes {margin-top:9px;font-size:13px;} .notes a {color:var(--blue);}
+@media(max-width:650px) {.workspace{grid-template-columns:1fr;} .settings form {display:grid;grid-template-columns:1fr 1fr;gap:0 8px;} .settings h2{margin-bottom:4px;} .lab-shell{padding-top:12px;}}
+@media(max-width:350px) {.settings form{grid-template-columns:1fr;}}
+
+.diagram-direction{color:var(--ink);font-size:14px;font-weight:650;margin:0 0 9px}
+.diagram-direction:empty{display:none}
+#topology.narrow{max-height:none}
+#topology.narrow .node-title{font-size:16px}
+#topology.narrow .node-sub,#topology.narrow .diagram-label{font-size:14px}
+#topology.narrow .diagram-label{paint-order:stroke;stroke:var(--board);stroke-width:4px;stroke-linejoin:round}
+#topology.narrow .packet{font-size:13px}

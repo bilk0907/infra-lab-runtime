@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>VLAN · Trunk</title><link rel="stylesheet" href="lab.css"><link rel="stylesheet" href="topic.css"><script src="lab.js" defer></script><script src="model.js" defer></script><script src="app.js" defer></script><!-- Copyright © 2026 bilk0907. All rights reserved. -->
+</head>
+<body><main class="lab">
+<header class="head"><div><p class="crumb">Interactive Infra Lab / Network</p><h1>VLAN · Trunk</h1><p class="lead">Access 포트에서 분류한 VLAN을 Trunk가 어떻게 전달하는지 확인합니다.</p></div><label class="theme"><input type="checkbox" id="theme"> 다크 모드</label></header>
+<section class="panel">
+<fieldset class="pad controls" id="targets" aria-label="프레임 전송 설정">
+<label>송신 Client <select id="source"><option value="a">Client A · SW1</option><option value="b">Client B · SW1</option><option value="c">Client C · SW2</option><option value="d">Client D · SW2</option></select></label>
+<label>수신 Client <select id="target"><option value="a">Client A · SW1</option><option value="b">Client B · SW1</option><option value="c" selected>Client C · SW2</option><option value="d">Client D · SW2</option></select></label>
+<label class="check"><input type="checkbox" id="link" checked> 스위치 간 연결 ON</label>
+</fieldset>
+<div class="actions"><button class="primary" id="send">프레임 전송</button><button id="step">다음 단계</button><button id="auto" aria-pressed="false">자동 실행</button><button class="quiet" id="reset">초기화</button></div>
+<div class="grid pad">
+<div><div class="map"><div class="map-top"><h2>L2 프레임 경로</h2><p id="count">준비</p></div><svg id="topology" role="img" aria-label="Client 네 대와 스위치 두 대의 Access 및 Trunk 연결"></svg></div><div class="status" id="status" role="status"><strong id="stage-title"></strong><p id="stage-body"></p></div></div>
+<section><h2>현재 Ethernet 프레임</h2><div class="frame-parts"><span>목적지·출발지 MAC</span><span id="tag" hidden></span><span>EtherType</span><span>Payload</span><span>FCS</span></div><p id="frame-note" class="hint">액세스 구간에서는 태그가 없습니다.</p><dl class="compare"><div><dt>프레임이 속한 VLAN</dt><dd id="current-vlan" class="code">—</dd></div><div><dt>구간</dt><dd id="segment" class="code">—</dd></div></dl></section>
+</div></section>
+<div class="grid lower">
+<section class="panel pad"><h2>포트 설정</h2><fieldset id="ports" aria-label="Access 및 스위치 간 연결 포트 설정">
+<div id="access-ports" class="controls lower"></div><div id="uplinks" class="uplinks lower"></div>
+</fieldset></section>
+<section class="panel pad"><h2>전달·차단 로그</h2><ol class="records" id="log"></ol></section>
+</div>
+<section class="panel pad lower"><details><summary>실습 흐름과 모의 모델</summary><p>A→C는 같은 VLAN의 기본 Trunk 경로입니다. SW2의 VLAN 10 허용 체크를 해제하거나 C의 Access VLAN을 20으로 바꾼 뒤 다시 전송하세요. A→B는 같은 스위치에서 VLAN이 다른 경우입니다. B를 VLAN 10으로 바꾸면 L2 전달됩니다.</p><p>Client 연결은 Access 포트입니다. 스위치 간 연결은 각 끝을 Access 또는 Trunk로 바꿀 수 있습니다. 이 실습의 Trunk는 VLAN 10·20을 모두 태그해 전송하며 Native VLAN은 다루지 않습니다. VLAN 간 통신에는 별도 L3 기능이 필요합니다. MAC 학습, 플러딩, STP, ARP, 실제 FCS 재계산과 라우팅은 생략합니다.</p></details></section>
+</main></body></html>

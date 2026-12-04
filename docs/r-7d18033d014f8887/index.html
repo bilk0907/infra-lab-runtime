@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>SUID · SGID · Sticky Bit</title><link rel="stylesheet" href="lab.css"><script defer src="lab.js"></script><script defer src="permissions.js"></script><script defer src="model.js"></script><script defer src="app.js"></script><!-- Copyright © 2026 bilk0907. All rights reserved. -->
+</head>
+<body><main class="lab">
+<header class="head"><div><p class="crumb">Interactive Infra Lab / Linux</p><h1>SUID · SGID · Sticky Bit</h1><p class="lead">같은 일반 권한에서 특수 비트만 바꿔 실행과 디렉터리 동작을 비교합니다.</p></div><label class="theme"><input type="checkbox" id="theme"> 다크 모드</label></header>
+<section class="panel"><div class="pad grid">
+<section><div class="section-title"><h2>대상과 사용자</h2></div><div class="controls">
+<label>대상 유형<select id="kind"><option value="binary">실행 바이너리</option><option value="file">일반 데이터 파일</option><option value="dir">디렉터리</option></select></label>
+<label>대상 소유자<select id="owner"><option>alice</option><option>bob</option><option>carol</option><option>root</option></select></label>
+<label>대상 그룹<select id="group"><option value="2000">공동 작업팀 · 2000</option><option value="1000">alice · 1000</option><option value="1001">bob · 1001</option><option value="1002">carol · 1002</option><option value="0">root · 0</option></select></label>
+<label>실행·조작 사용자<select id="actor"><option>alice</option><option selected>bob</option><option>carol</option><option value="operator">operator · CAP_FOWNER</option></select></label>
+<label id="child-field" hidden>디렉터리 안 파일 소유자<select id="child-owner"><option>alice</option><option selected>bob</option><option>carol</option></select></label>
+</div><p class="hint lower" id="actor-note"></p></section>
+<section><div class="section-title"><h2>일반 권한</h2></div><div class="perms" id="ordinary"></div>
+<div class="controls lower" aria-label="특수 권한"><label class="check"><input type="checkbox" id="suid"> SUID · 4000</label><label class="check"><input type="checkbox" id="sgid"> SGID · 2000</label><label class="check"><input type="checkbox" id="sticky"> Sticky · 1000</label></div>
+<dl class="metrics"><div><dt>8진수 모드</dt><dd id="octal"></dd></div><div><dt>권한 문자열</dt><dd id="symbol"></dd></div></dl></section>
+</div>
+<div class="actions" aria-label="실습 선택"><button class="quiet" data-case="passwd">passwd 예시</button><button class="quiet" data-case="team">팀 디렉터리</button><button class="quiet" data-case="public">공용 디렉터리</button></div>
+<div class="actions"><button class="primary" id="execute">바이너리 실행</button><button class="primary" id="create" hidden>새 파일 생성</button><button id="delete" hidden>예제 파일 삭제</button><button id="rename" hidden>예제 파일 이름 변경</button><button id="restore" hidden>예제 파일 복원</button><button class="quiet" id="reset">초기화</button></div>
+<div class="pad grid">
+<section><div class="map"><div class="map-top"><h2 id="diagram-heading">UID·GID 변화</h2><p>브라우저 모의 실행</p></div><svg id="diagram" viewBox="0 0 402 112" role="img" aria-label="실제 ID와 유효 ID 또는 대상 디렉터리와 파일"></svg></div><div class="status" id="status" role="status"><strong id="stage-title"></strong><p id="stage-body"></p></div></section>
+<section><h2>판정 단계</h2><ol id="log" class="records"></ol></section>
+</div></section>
+<div class="grid lower"><section class="panel pad term"><h2>모의 터미널</h2><ol id="terminal" class="records"></ol></section><section class="panel pad"><details><summary>권한 표기와 실습 범위</summary><p>s·t는 해당 x 비트가 있으며 S·T는 해당 x 비트가 꺼져 있음을 뜻합니다. SUID는 실행 파일 소유자로 유효 UID를 설정합니다. 파일 소유자가 root일 때만 이 예제에서 UID 0이 됩니다. passwd 예시는 소유자가 root인 바이너리의 시작 유효 UID만 설명합니다.</p><p>Linux의 일반 바이너리와 DAC를 모델링합니다. 실행 파일의 SGID 적용에는 그룹 실행 비트가 필요합니다. 디렉터리 SGID는 그룹 상속만 바꾸며 파일 접근 권한은 별도입니다.</p><p>Sticky Bit는 부모 디렉터리 w+x를 충족한 뒤에 삭제·이름 변경에 적용됩니다. operator의 CAP_FOWNER는 Sticky Bit 예외만 모델링합니다. nosuid, no_new_privs, ACL, 보안 모듈, 파일시스템의 추가 제한 및 실제 권한 변경은 생략합니다.</p></details></section></div>
+</main></body></html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>IP 서브넷팅</title><link rel="stylesheet" href="lab.css"><link rel="stylesheet" href="topic.css"><script src="lab.js" defer></script><script src="model.js" defer></script><script src="app.js" defer></script><!-- Copyright © 2026 bilk0907. All rights reserved. -->
+</head>
+<body><main class="lab">
+<header class="head"><div><p class="crumb">Interactive Infra Lab / Network</p><h1>IP 서브넷팅</h1><p class="lead">마스크가 주소에서 네트워크 부분을 어떻게 골라내는지 비트로 확인합니다.</p></div><label class="theme"><input type="checkbox" id="theme"> 다크 모드</label></header>
+<section class="panel pad">
+<div class="controls">
+<label>장비 A · IPv4<input id="ip-a" value="192.168.10.42" spellcheck="false"></label>
+<label>장비 B · IPv4<input id="ip-b" value="192.168.10.155" spellcheck="false"></label>
+<label>A 접두사<input id="prefix" value="24" inputmode="numeric"></label>
+<label>B 접두사<input id="peer-prefix" placeholder="A와 동일" inputmode="numeric"></label>
+<button id="reset" class="quiet">초기화</button>
+</div>
+<label class="slider">A CIDR <output id="prefix-value">/24</output><input type="range" id="prefix-slider" min="0" max="32" value="24"></label>
+<p id="error" class="error hint" role="alert" hidden></p>
+</section>
+<div id="results">
+<div class="grid lower">
+<section class="panel pad" aria-labelledby="bits-title">
+<div class="topline"><h2 id="bits-title">이진수로 보는 비트 AND</h2><div class="bit-key"><span class="key-net">네트워크</span><span class="key-host">호스트</span></div></div>
+<div id="bits"></div>
+<label class="slider">확인할 비트 <output id="bit-position">25번</output><input type="range" id="bit" min="1" max="32" value="25"></label>
+<p id="bit-explain" class="math-note"></p>
+</section>
+<section class="panel pad">
+<h2>장비 A의 네트워크 범위</h2>
+<dl class="facts">
+<div><dt>서브넷 마스크</dt><dd id="mask"></dd></div><div><dt>네트워크 주소</dt><dd id="network"></dd></div>
+<div><dt>브로드캐스트</dt><dd id="broadcast"></dd></div><div><dt>전체 주소 수</dt><dd id="size"></dd></div>
+<div><dt>사용 가능 호스트</dt><dd id="hosts"></dd></div><div class="wide"><dt>사용 가능 범위</dt><dd id="range"></dd></div>
+</dl><p class="hint" id="range-note"></p>
+</section>
+</div>
+<section class="panel pad lower"><h2>장비별 동일 서브넷 판단</h2><div class="status" id="status" role="status"><strong id="stage-title"></strong><p id="stage-body"></p></div></section>
+</div>
+<section class="panel pad lower" aria-labelledby="split-title"><h2 id="split-title">상위 네트워크 분할</h2>
+<div class="controls lower"><label>상위 접두사<input id="parent" inputmode="numeric" value="24"></label><label>하위 접두사<input id="child" inputmode="numeric" value="26"></label>
+<button type="button" data-split="25">/25</button><button type="button" data-split="26">/26</button><button type="button" data-split="27">/27</button></div>
+<p class="error hint" id="split-error" role="alert" hidden></p>
+<div id="split-result" class="lower"><p id="split-summary" class="hint"></p><svg class="split" id="split-map" viewBox="0 0 360 54" role="img" aria-label="분할된 대표 서브넷과 현재 IP가 속한 서브넷"></svg><ol id="subnets" class="records"></ol></div>
+</section>
+<section class="panel pad lower"><details><summary>실습 흐름과 범위</summary><p>A를 /25, B를 /24로 설정하면 기본 두 주소를 두 장비가 다르게 판단합니다. 한 장비는 다른 네트워크로 판단해 게이트웨이 경로를 찾을 수 있습니다. 실제 통신은 라우팅·VLAN 등에도 영향을 받습니다.</p><p>/31은 Point-to-Point 링크에서 두 주소를 모두 사용합니다. /32는 단일 주소이며 별도 서브넷 브로드캐스트가 없습니다. /0은 수학적 주소 범위이며 예약 대역까지 할당할 수 있다는 뜻은 아닙니다.</p></details></section>
+</main></body></html>

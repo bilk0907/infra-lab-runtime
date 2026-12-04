@@ -1,0 +1,5 @@
+.diagram-scroll{max-height:24rem;overflow:auto}
+#diagram text{paint-order:stroke;stroke:transparent}
+.entry-pick{max-width:100%;overflow-wrap:anywhere;text-align:left}
+#entries small{overflow-wrap:anywhere}
+@media(max-width:34rem){.diagram-scroll{max-height:18rem}}

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta name="robots" content="noindex,nofollow,noarchive">
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Interactive Infra Lab · Network</title>
+  <link rel="stylesheet" href="lab.css">
+  <script defer src="model.js"></script>
+  <script defer src="lab.js"></script>
+<!-- Copyright © 2026 bilk0907. All rights reserved. -->
+</head>
+<body>
+  <main class="lab-shell">
+    <header class="lab-head">
+      <div><div class="eyebrow">Interactive Infra Lab / Network</div><h1></h1></div>
+      <button id="theme" type="button" aria-label="화면 테마"></button>
+    </header>
+    <p id="goal" class="goal"></p>
+    <div class="workspace">
+      <section class="settings" aria-labelledby="settings-title">
+        <h2 id="settings-title">실습 설정</h2>
+        <label for="preset">시나리오</label><select id="preset"></select>
+        <form id="settings"></form>
+        <p id="error" role="alert"></p>
+        <div class="actions">
+          <button id="next" class="primary" type="button">다음 단계</button>
+          <button id="play" type="button">자동 실행</button>
+          <button id="prev" type="button">이전</button>
+          <button id="reset" type="button">초기화</button>
+        </div>
+      </section>
+      <div class="observation">
+        <section class="screen" aria-labelledby="view-title">
+          <div class="view-head"><h2 id="view-title">네트워크 구성도</h2><span id="counter"></span></div>
+          <svg id="topology" viewBox="0 0 480 248" role="img" aria-label="현재 통신 경로와 장비 상태"></svg>
+        <p id="diagram-direction" class="diagram-direction"></p>
+          <div id="status" role="status" aria-live="polite"></div>
+        </section>
+        <section class="trace" aria-labelledby="detail-title">
+          <h2 id="detail-title">현재 단계 정보</h2><dl id="facts"></dl>
+          <details id="trace"><summary>단계별 로그 <span id="count"></span></summary><ol id="log"></ol></details>
+        </section>
+      </div>
+    </div>
+    <details class="notes"><summary>모의 모델의 범위 및 참고 자료</summary><p id="scope"></p><ul id="refs"></ul></details>
+  </main>
+</body>
+</html>

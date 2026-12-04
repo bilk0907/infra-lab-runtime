@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta name="robots" content="noindex,nofollow,noarchive">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Interactive Infra Lab · Docker</title>
+<link rel="stylesheet" href="lab.css">
+<script defer src="model.js"></script>
+<script defer src="lab.js"></script>
+<!-- Copyright © 2026 bilk0907. All rights reserved. -->
+</head>
+<body>
+<main>
+  <header><div><small>Interactive Infra Lab / Docker</small><h1 id="title"></h1></div><button id="theme" type="button">다크 모드</button></header>
+  <p id="goal"></p>
+  <div class="work">
+    <section class="panel controls"><h2>실습 설정 및 조작</h2><label for="preset">시나리오</label><select id="preset"></select><div id="fields"></div><div id="actions"></div><button id="reset" type="button">처음부터 다시</button></section>
+    <div class="observe">
+      <section class="panel"><h2 id="visual-title"></h2><div id="visual"></div></section>
+      <section class="panel outcome"><div id="result" role="status" aria-live="polite" aria-atomic="true"></div><details id="details"><summary>조작 기록 <span id="count"></span></summary><ol id="history"></ol></details></section>
+        <section class="panel terminal"><h2>모의 터미널</h2><label for="command">점검 명령</label><select id="command"></select><button id="probe" type="button">모의 실행</button><pre id="output" role="status" aria-live="polite">명령을 선택하면 현재 실습 상태를 읽습니다.</pre></section>
+    </div>
+  </div>
+  <details class="panel notes"><summary>가정과 기술 참고 자료</summary><p id="scope"></p><a id="ref" target="_blank" rel="noopener noreferrer">기술 참고 자료 열기</a></details>
+</main>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>inode · 하드링크 · 심볼릭링크</title><link rel="stylesheet" href="lab.css"><link rel="stylesheet" href="topic.css"><script defer src="lab.js"></script><script defer src="model.js"></script><script defer src="app.js"></script><!-- Copyright © 2026 bilk0907. All rights reserved. -->
+</head>
+<body><main class="lab">
+<header class="head"><div><p class="crumb">Interactive Infra Lab / Linux</p><h1>inode · 하드링크 · 심볼릭링크</h1><p class="lead">이름을 바꾸거나 지울 때 inode와 데이터가 어떻게 남는지 따라갑니다.</p></div><label class="theme"><input type="checkbox" id="theme"> 다크 모드</label></header>
+<section class="panel">
+<div class="pad controls">
+<label>조작<select id="operation"><option value="new">원본 파일 생성</option><option value="hard">하드링크 생성</option><option value="sym">심볼릭링크 생성</option><option value="write">파일 내용 수정</option><option value="rename">이름 변경</option><option value="unlink">파일·링크 삭제</option><option value="open">파일 열기 (FD)</option><option value="close">열린 FD 닫기</option></select></label>
+<label id="src-field"><span id="src-label">파일 경로</span><input id="src" value="/fs-a/original.txt" spellcheck="false" autocomplete="off"></label>
+<label id="dst-field" hidden>새 이름 / 링크 경로<input id="dst" value="/fs-a/hard.txt" spellcheck="false" autocomplete="off"></label>
+<label id="content-field">파일 내용<input id="content" value="Linux 링크 실습" maxlength="120" autocomplete="off"></label>
+</div>
+<div class="actions"><button class="primary" id="run">실행</button><button class="quiet" id="example">예제 원본과 링크 만들기</button><button class="quiet" id="reset">초기화</button></div>
+<div class="pad"><div class="map"><div class="map-top"><h2>디렉터리 엔트리 → inode → 내용</h2><p>점선은 심볼릭링크 경로 또는 열린 FD</p></div><div class="diagram-scroll"><svg id="diagram" role="img" aria-label="파일 이름, inode, 파일 내용 및 연결선"></svg></div></div><div class="status" id="status" role="status"><strong id="stage-title"></strong><p id="stage-body"></p></div></div>
+</section>
+<div class="grid lower"><section class="panel pad"><div class="section-title"><h2>디렉터리 엔트리</h2><span class="hint">경로를 누르면 입력란에 반영</span></div><ul class="records" id="entries"></ul><p class="hint lower" id="fd"></p></section>
+<section class="panel pad term"><h2>모의 터미널 · 실행 로그</h2><ol class="records" id="terminal"></ol></section></div>
+<section class="panel pad lower"><details><summary>실습 순서와 모델 범위</summary><p>예제에서 original.txt와 hard.txt는 동일 inode를 참조합니다. hard.txt를 통해 내용을 바꾼 뒤 original.txt를 지우면 hard.txt는 남고 절대 경로를 기억하는 심볼릭링크는 깨집니다. 이름 변경도 기존 경로를 가리키는 심볼릭링크를 바꾸지 않습니다.</p><p>hard.txt를 FD로 연 뒤 마지막 이름을 지웁니다. Link Count가 0이어도 열린 FD가 있으면 데이터가 남습니다. FD를 닫으면 마지막 참조가 사라져 저장 공간을 해제할 수 있습니다.</p><p>모의 파일시스템은 /fs-a와 /fs-b입니다. 일반 파일끼리의 하드링크는 같은 파일시스템 안에서만 가능합니다. 심볼릭링크는 다른 파일시스템의 경로도 저장할 수 있습니다. 절대 경로·단층 이름·열린 FD 1개에 한정합니다. 일반 디렉터리 하드링크, 상대 경로, 덮어쓰기, 실제 블록 할당과 권한 검사는 생략합니다.</p></details></section>
+</main></body></html>

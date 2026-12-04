@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>umask · 생성 권한</title><link rel="stylesheet" href="lab.css"><script defer src="lab.js"></script><script defer src="permissions.js"></script><script defer src="model.js"></script><script defer src="app.js"></script><!-- Copyright © 2026 bilk0907. All rights reserved. -->
+</head>
+<body><main class="lab">
+<header class="head"><div><p class="crumb">Interactive Infra Lab / Linux</p><h1>umask · 생성 권한</h1><p class="lead">마스크를 바꾸고 파일과 디렉터리를 만들어 권한을 비교합니다.</p></div><label class="theme"><input id="theme" type="checkbox"> 다크 모드</label></header>
+<section class="panel">
+<div class="pad grid">
+<section><div class="section-title"><h2>제거할 권한 비트</h2><span class="hint">체크 = 생성 시 제거</span></div><div class="perms" id="mask-bits"></div>
+<div class="controls lower" aria-label="umask 프리셋"><button data-mask="0022">0022</button><button data-mask="0002">0002</button><button data-mask="0027">0027</button><button data-mask="0077">0077</button></div>
+<dl class="metrics"><div><dt>umask · 8진수</dt><dd id="mask-octal">0022</dd></div><div><dt>umask · 이진수</dt><dd id="mask-binary"></dd></div></dl>
+</section>
+<section><h2>프로그램의 요청 모드</h2><div class="controls lower"><label>일반 파일 요청<input id="file-mode" value="0666" inputmode="numeric" autocomplete="off"></label><label>디렉터리 요청<input id="dir-mode" value="0777" inputmode="numeric" autocomplete="off"></label></div><p class="hint lower">0666과 0777은 일반적인 요청 예시입니다. 프로그램은 다른 모드도 요청할 수 있습니다.</p><p class="hint error lower" id="error" role="alert" hidden></p></section>
+</div>
+<div class="actions"><button class="primary" id="make-file">파일 생성</button><button id="make-dir">디렉터리 생성</button><button class="quiet" id="reset">초기화</button></div>
+<div class="pad grid">
+<section><div class="map"><div class="map-top"><h2>요청 &amp; ~umask</h2><select id="diagram-kind" aria-label="표시할 객체"><option value="file">일반 파일</option><option value="dir">디렉터리</option></select></div><svg id="diagram" viewBox="0 0 396 151" role="img" aria-label="요청 모드, 마스크 반전, 비트 AND 결과"></svg></div><div class="status" id="status" role="status"><strong id="stage-title"></strong><p id="stage-body"></p></div></section>
+<section><h2>다음 객체의 생성 권한</h2><dl class="metrics"><div><dt>일반 파일</dt><dd id="file-result"></dd><dd id="file-symbol"></dd></div><div><dt>디렉터리</dt><dd id="dir-result"></dd><dd id="dir-symbol"></dd></div></dl><p class="hint">~umask는 권한 9비트만 반전합니다. 요청 모드에 없는 권한은 추가되지 않습니다.</p></section>
+</div></section>
+<div class="lower grid"><section class="panel pad"><h2>생성된 객체</h2><ul id="objects" class="records"></ul></section><section class="panel pad term"><h2>모의 터미널</h2><ol id="terminal" class="records"></ol></section></div>
+<section class="panel pad lower"><details><summary>실습과 모의 범위</summary><p>0022로 파일을 만든 뒤 0002나 0077로 새 파일을 만들어 보세요. 먼저 만든 파일의 권한은 유지됩니다. 0027은 Other 권한을 없애며 Owner와 Group의 권한은 요청 모드와 마스크에 따라 남습니다.</p><p>부모 디렉터리의 기본 ACL이 있으면 실제 Linux의 생성 규칙이 달라질 수 있습니다. 이 실습은 기본 ACL, 프로세스 간 상속, 디렉터리 SGID 상속을 생략하고 브라우저 안에서만 동작합니다.</p></details></section>
+</main></body></html>

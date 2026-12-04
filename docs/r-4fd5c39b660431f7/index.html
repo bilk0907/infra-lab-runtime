@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta name="robots" content="noindex,nofollow,noarchive">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Ansible 원격 실행 과정 · Interactive Infra Lab</title>
+<link rel="stylesheet" href="./lab.css">
+<script defer src="./model.js"></script>
+<script defer src="./lab.js"></script>
+<!-- Copyright © 2026 bilk0907. All rights reserved. -->
+</head>
+<body>
+<main>
+<header class="hero">
+<div class="toolbar"><p>Interactive Infra Lab / IaC &amp; Automation</p><button id="theme" type="button">다크 모드</button></div>
+<h1>Ansible 원격 실행 과정</h1><p id="objective"></p>
+</header>
+<div class="workspace">
+<section class="panel controls" aria-labelledby="controls-heading">
+<h2 id="controls-heading">실습 조작</h2>
+<label for="preset">시작 조건</label><select id="preset"></select>
+<div id="inputs"></div>
+<p id="draft" class="hint" aria-live="polite"></p>
+<div id="actions" class="actions"></div>
+<button id="reset" type="button">초기화</button>
+</section>
+<section class="panel observation" aria-labelledby="scene">
+<h2 id="scene"></h2><div id="visual"></div>
+<div id="result" role="status"></div>
+<div id="data"></div>
+</section>
+</div>
+<div class="details">
+<section class="panel" aria-labelledby="terminal"><h2 id="terminal">모의 터미널</h2><label for="command">조회 명령</label><select id="command"></select><button id="probe" type="button">실행</button><pre id="output" aria-live="polite">조회 명령을 선택해 실행하세요.</pre></section>
+<section class="panel" aria-labelledby="history"><h2 id="history">실행 기록</h2><ol id="logs" reversed></ol></section>
+</div>
+<section class="panel scope" aria-labelledby="example-heading"><h2 id="example-heading">구성 예시 · 적용 상태</h2><pre id="example"></pre></section>
+<aside class="panel scope"><h2>모의 범위</h2><p id="scope"></p><a id="reference" target="_blank" rel="noopener noreferrer">공식 문서</a></aside>
+</main>
+</body>
+</html>

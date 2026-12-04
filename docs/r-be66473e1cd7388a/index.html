@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta name="robots" content="noindex,nofollow,noarchive">
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="읽기, 쓰기, 실행 권한을 바꾸며 Linux 파일의 chmod 숫자와 rwx 표기를 익히는 실습입니다.">
+  <title>Linux 파일 권한 실습</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+<!-- Copyright © 2026 bilk0907. All rights reserved. -->
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="terminal-icon" aria-hidden="true">&gt;_</span> Linux 권한 실습</div>
+      <button class="theme-button" id="theme" type="button" aria-pressed="false">
+        <span id="theme-icon" aria-hidden="true">☾</span> 다크 모드
+      </button>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="title">
+        <h1 id="title">파일 권한<span class="accent">.</span></h1>
+        <p>읽기·쓰기·실행을 바꿔 보고 <code>chmod</code> 숫자와 권한 문자열이 어떻게 만들어지는지 확인하세요.</p>
+      </section>
+
+      <div class="workspace">
+        <section class="card controls" aria-labelledby="settings-title">
+          <div class="card-heading">
+            <div>
+              <h2 id="settings-title">권한 설정</h2>
+              <p class="muted">사용자 범위별로 적용할 권한을 선택하세요.</p>
+            </div>
+            <button class="reset-button" id="reset" type="button"><span aria-hidden="true">↺</span> 644로 초기화</button>
+          </div>
+
+          <div class="matrix" id="permissions"></div>
+          <noscript><p>권한을 조작하려면 브라우저에서 JavaScript를 활성화해 주세요.</p></noscript>
+          <p class="matrix-note"><strong>한 자리의 숫자</strong>는 해당 사용자 범위에서 선택한 권한 값의 합입니다.</p>
+        </section>
+
+        <div class="outputs">
+          <section class="result" aria-labelledby="result-title">
+            <h2 id="result-title">권한 결과</h2>
+            <p class="result-label">8진수</p>
+            <div class="octal" id="octal" aria-hidden="true"></div>
+            <div class="octal-roles" aria-hidden="true"><span>소유자</span><span>그룹</span><span>기타</span></div>
+            <div class="symbolic-line">
+              <span class="result-label">rwx 표기</span>
+              <code id="symbolic"></code>
+            </div>
+            <p class="sr-only" role="status" aria-atomic="true" id="permission-status"></p>
+          </section>
+
+          <section class="card command" aria-labelledby="command-title">
+            <h2 id="command-title">chmod 명령어</h2>
+            <div class="command-row">
+              <code id="command">chmod 644 example.txt</code>
+              <button class="copy-button" id="copy" type="button">복사</button>
+            </div>
+            <p class="muted command-note" id="copy-status" role="status">example.txt는 실습용 파일 이름입니다.</p>
+          </section>
+        </div>
+      </div>
+
+      <section class="reference" aria-labelledby="reference-title">
+        <h2 id="reference-title">파일에서 각 권한이 하는 일</h2>
+        <div class="legend">
+          <div><span class="bit" aria-hidden="true">r</span><div><h3>읽기 <code>4</code></h3><p>파일 내용을 볼 수 있어요.</p></div></div>
+          <div><span class="bit" aria-hidden="true">w</span><div><h3>쓰기 <code>2</code></h3><p>파일 내용을 수정할 수 있어요.</p></div></div>
+          <div><span class="bit" aria-hidden="true">x</span><div><h3>실행 <code>1</code></h3><p>실행 가능한 파일을 실행할 수 있어요.</p></div></div>
+        </div>
+        <p class="practice">직접 확인해 보세요. <code>644</code>에서 소유자의 실행을 켜면 <code>4 + 2 + 1 = 7</code>이 되어 <code>744</code>로 바뀝니다.</p>
+        <p class="scope-note">일반 파일의 기본 권한 비트 실습입니다. 소유자, 파일 그룹에 속한 사용자, 기타 사용자 순으로 해당하는 한 범위의 권한을 적용합니다.</p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
