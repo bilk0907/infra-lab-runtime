@@ -82,7 +82,7 @@ function proposeSourceCIDR(src){
   const value=src.replace(/[^\s,;]+/g,t=>{
     if(!/^(?:0|[1-9]\d{0,2})(?:\.(?:0|[1-9]\d{0,2})){3}$/.test(t))return t;
     C.ip(t);const octets=t.split('.').map(Number);
-    if(octets[3]!==0)return t;
+    if(octets[3]!==0)return t+'/32';
     if(octets.every(x=>x===0))throw Error('0.0.0.0은 CIDR을 명시하고 승인 범위를 확인하세요.');
     const cidr=t+(octets[2]===0?'/16':'/24');
     changes.push({from:t,to:cidr});return cidr;
